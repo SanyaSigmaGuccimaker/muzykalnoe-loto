@@ -21,7 +21,7 @@ function renderState() {
   for (let i = 1; i <= 40; i++)
     $('mc-' + i).classList.toggle('played', state.played.includes(i));
   const rest = 40 - state.played.length;
-  $('btn-draw').disabled = rest === 0;
+  $('btn-draw').disabled = rest === 0 || state.mode === 'drawing';
   status.textContent = rest === 0 ? 'Все 40 песен сыграны! Запустите новую игру.'
     : `Сыграно ${state.played.length}, осталось ${rest}.`;
   $('p-dot').classList.toggle('on', state.mode === 'playing' || state.mode === 'drawing');
@@ -30,11 +30,18 @@ function renderState() {
     ? `Играет № ${state.current}: ${song.title} — ${song.artist}`
     : state.mode === 'drawing' ? `Достаём бочонок № ${state.current}…` : 'Режим: табло';
 }
-window.loto.onState(s => { state = s; renderState(); });
+function pushPreview() {
+  const frame = $('preview');
+  if (frame && frame.contentWindow && state) {
+    frame.contentWindow.postMessage({ type: 'loto-state', state }, '*');
+  }
+}
+window.loto.onState(s => { state = s; renderState(); pushPreview(); });
+$('preview').addEventListener('load', () => { pushPreview(); });
 
 window.loto.songsList().then(list => { songs = list; renderState(); });
 window.loto.init().then(r => {
-  state = r.state; renderState(); fillDisplays(r.displays);
+  state = r.state; renderState(); fillDisplays(r.displays); pushPreview();
 });
 
 /* --- рандом --- */

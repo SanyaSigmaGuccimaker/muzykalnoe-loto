@@ -16,7 +16,7 @@ if (!window.loto) {
       const n = rem[Math.floor(Math.random() * rem.length)];
       setState({ mode: 'drawing', current: n });
       setTimeout(() => { if (state.mode === 'drawing' && state.current === n)
-        setState({ mode: 'playing', current: n, played: state.played.includes(n) ? state.played : state.played.concat(n) }); }, 2000);
+        setState({ mode: 'playing', current: n, played: state.played.includes(n) ? state.played : state.played.concat(n) }); }, 4200);
       return { ok: true, n };
     },
     playNumber: async (n) => { setState({ mode: 'playing', current: n, played: state.played.includes(n) ? state.played : state.played.concat(n) }); return { ok: true, n }; },

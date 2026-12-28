@@ -5,152 +5,187 @@
 <title>Музыкальное лото — экран гостей</title>
 <style>
 :root{
-  --red:#d12a1b; --red2:#f0562e; --gold:#f7c948; --gold2:#ffe79a; --gold3:#c98a1a;
-  --wood1:#b0642a; --wood2:#7a3d16; --wood3:#3d1b0a; --dark:#150704; --cream:#fff3d6;
+  --red:#d12a1b; --gold:#f7c948; --gold2:#ffe79a; --gold3:#b47a12;
+  --dark:#120503; --cream:#fff3d6;
 }
 *{margin:0;padding:0;box-sizing:border-box;user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 15%, #4a1209 0%, #250a05 45%, #0d0402 100%);
+html,body{width:100%;height:100%;overflow:hidden;background:#120503;
   font-family:"Georgia","Times New Roman",serif;color:var(--cream)}
 
-/* ===== фон ===== */
-#bgfx,#smoke{position:fixed;inset:0;z-index:0;pointer-events:none}
-#smoke{opacity:.55;filter:blur(30px)}
-.rays{position:fixed;left:50%;top:-10%;width:160vmax;height:160vmax;transform:translate(-50%,-50%);
-  background:repeating-conic-gradient(from 0deg, rgba(247,201,72,.10) 0 5deg, transparent 5deg 15deg);
-  -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 62%);
-  mask-image:radial-gradient(circle, #000 0%, transparent 62%);
-  animation:spin 80s linear infinite;z-index:1;pointer-events:none}
-@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.vign{position:fixed;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center, transparent 45%, rgba(10,3,1,.9) 100%)}
-.orn-top,.orn-bot{position:fixed;left:0;right:0;height:5vh;z-index:3;pointer-events:none;opacity:.85}
-.orn-top{top:0;background:linear-gradient(180deg, rgba(247,201,72,.18), transparent)}
-.orn-bot{bottom:0;background:linear-gradient(0deg, rgba(247,201,72,.14), transparent)}
+/* ===== фон: хохломская сцена + живая подсветка ===== */
+#bg-img{position:fixed;inset:-2%;width:104%;height:104%;object-fit:cover;z-index:0;
+  animation:bgbreath 18s ease-in-out infinite alternate}
+@keyframes bgbreath{from{transform:scale(1.0)}to{transform:scale(1.06)}}
+#smoke,#bgfx{position:fixed;inset:0;z-index:1;pointer-events:none}
+#smoke{opacity:.5;filter:blur(28px);mix-blend-mode:screen}
+#light{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 46%, rgba(255,190,80,.18), transparent 70%),
+    radial-gradient(ellipse at center, transparent 48%, rgba(8,2,1,.88) 100%)}
+.sweep{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.sweep::before{content:"";position:absolute;top:-20%;left:-40%;width:28%;height:140%;
+  background:linear-gradient(90deg, transparent, rgba(255,225,150,.11), transparent);
+  transform:skewX(-18deg);animation:sweep 7s ease-in-out infinite}
+@keyframes sweep{0%{left:-40%}55%,100%{left:120%}}
 
 /* ===== шапка ===== */
-#title-band{position:relative;z-index:5;text-align:center;padding-top:1.6vh}
-#title-band h1{font-size:3.9vh;letter-spacing:.16em;font-weight:900;
-  background:linear-gradient(180deg,#fff6d0 0%, var(--gold2) 35%, var(--gold) 60%, #a86a10 100%);
+#title-band{position:relative;z-index:5;text-align:center;padding-top:1.4vh}
+#title-band h1{font-size:4.1vh;letter-spacing:.17em;font-weight:900;display:inline-block;
+  background:linear-gradient(180deg,#fffbe6 0%, #ffe79a 32%, #f7c948 58%, #9c640d 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 0 rgba(80,30,0,.9)) drop-shadow(0 0 2.2vh rgba(247,201,72,.45));
-  display:inline-block;animation:sheen 5s ease-in-out infinite}
-@keyframes sheen{0%,100%{filter:drop-shadow(0 2px 0 rgba(80,30,0,.9)) drop-shadow(0 0 2vh rgba(247,201,72,.35))}
-  50%{filter:drop-shadow(0 2px 0 rgba(80,30,0,.9)) drop-shadow(0 0 3.4vh rgba(255,220,120,.75))}}
-.kdiv{width:52%;height:2vh;margin:.3vh auto 0;display:block}
+  filter:drop-shadow(0 .25vh 0 rgba(60,20,0,.95)) drop-shadow(0 0 2.4vh rgba(247,201,72,.55));
+  animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%,100%{filter:drop-shadow(0 .25vh 0 rgba(60,20,0,.95)) drop-shadow(0 0 2vh rgba(247,201,72,.4))}
+  50%{filter:drop-shadow(0 .25vh 0 rgba(60,20,0,.95)) drop-shadow(0 0 4vh rgba(255,225,140,.85))}}
+.kdiv{width:50%;height:1.8vh;margin:.2vh auto 0;display:block;opacity:.95}
 
-/* ===== сцена табло ===== */
-#board-scene{position:relative;z-index:5;height:calc(100vh - 7.5vh);display:flex;flex-direction:column;
-  justify-content:center;align-items:center;gap:1.2vh}
-#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:1.4vh 1.2vh;
-  width:min(88vw, 172vh);padding:1.8vh 2.4vw 2.2vh;
-  border-radius:3vh;
-  background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(20,7,2,.55));
-  border:.35vh solid rgba(247,201,72,.4);
-  box-shadow:0 0 0 .5vh rgba(0,0,0,.35), 0 2vh 6vh rgba(0,0,0,.6), inset 0 0 4vh rgba(247,201,72,.10)}
+/* ===== табло ===== */
+#board-scene{position:relative;z-index:5;height:calc(100vh - 7vh);display:flex;
+  align-items:center;justify-content:center}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:1.5vh 1.25vh;
+  width:min(90vw, 178vh);padding:2vh 2.2vw 2.4vh;border-radius:3vh;
+  background:linear-gradient(180deg, rgba(18,5,3,.66), rgba(12,4,2,.78));
+  border:.3vh solid rgba(247,201,72,.45);
+  box-shadow:0 2.4vh 7vh rgba(0,0,0,.65), inset 0 0 5vh rgba(247,201,72,.10),
+    0 0 0 .5vh rgba(0,0,0,.35)}
 
-/* ===== бочонок ===== */
-.barrel{position:relative;width:100%;aspect-ratio:1/1.08;perspective:600px;cursor:default}
-.barrel .body{position:absolute;inset:0;border-radius:22% / 16%;
-  background:
-    linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(255,220,160,.28) 22%, rgba(255,255,255,.10) 38%, rgba(0,0,0,.18) 62%, rgba(0,0,0,.62) 100%),
-    repeating-linear-gradient(90deg, rgba(60,25,8,.32) 0 .25vh, transparent .25vh 1.2vh),
-    linear-gradient(180deg, var(--wood1) 0%, var(--wood2) 55%, var(--wood3) 100%);
-  box-shadow:inset 0 .5vh .8vh rgba(255,215,150,.25), inset 0 -.8vh 1.2vh rgba(0,0,0,.6),
-    0 1.1vh 1.6vh rgba(0,0,0,.65);
-  transition:transform .35s cubic-bezier(.2,1.5,.4,1), filter .35s;
-  overflow:hidden}
-.barrel .body::before,.barrel .body::after{content:"";position:absolute;left:-4%;right:-4%;height:15%;
-  background:linear-gradient(180deg, #fff0b0 0%, var(--gold) 35%, var(--gold3) 75%, #6b4208 100%);
-  box-shadow:0 .25vh .5vh rgba(0,0,0,.55);
-  border-radius:10% / 40%}
-.barrel .body::before{top:3%}
-.barrel .body::after{bottom:3%}
-.barrel .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:3.5vh;font-weight:900;color:#ffe9a8;
-  text-shadow:0 .2vh 0 rgba(60,20,0,.9), 0 0 1.2vh rgba(0,0,0,.7);z-index:2;letter-spacing:-.02em}
-.barrel.played .body{
-  background:
-    linear-gradient(90deg, rgba(120,70,0,.45) 0%, rgba(255,255,230,.65) 24%, rgba(255,250,210,.35) 40%, rgba(160,100,10,.3) 66%, rgba(80,40,0,.65) 100%),
-    linear-gradient(180deg, #ffe27a 0%, var(--gold) 50%, #d49a22 100%);
-  filter:drop-shadow(0 0 1.8vh rgba(247,201,72,.85));
-  animation:pop .55s cubic-bezier(.2,1.7,.4,1)}
-.barrel.played .num{color:#4a1a05;text-shadow:0 .15vh 0 rgba(255,240,180,.8)}
-.barrel.played .body::before,.barrel.played .body::after{
-  background:linear-gradient(180deg,#fff8d8,#f7c948 40%,#a86a10);}
-.barrel.played::after{content:"★";position:absolute;top:-.8vh;right:-.4vh;font-size:1.8vh;color:#fff3b0;
-  text-shadow:0 0 1vh var(--gold);z-index:4;animation:twinkle 1.6s ease-in-out infinite}
-@keyframes pop{0%{transform:scale(.5) rotate(-18deg)}55%{transform:scale(1.22) rotate(6deg)}100%{transform:scale(1)}}
-@keyframes twinkle{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.25)}}
-.barrel.now .body{transform:translateY(-1.2vh) scale(1.14) rotate(-3deg);
-  filter:drop-shadow(0 0 2.6vh rgba(255,215,100,.95));
-  animation:wiggle .7s ease-in-out infinite alternate}
-@keyframes wiggle{from{transform:translateY(-1vh) scale(1.12) rotate(-4deg)}to{transform:translateY(-1.6vh) scale(1.16) rotate(4deg)}}
+/* бочонок: SVG с градиентами */
+.barrel{position:relative;width:100%;aspect-ratio:1/1.1;transition:transform .35s cubic-bezier(.2,1.6,.4,1), filter .35s}
+.barrel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1vh 1.1vh rgba(0,0,0,.7))}
+.wood{opacity:1;transition:opacity .4s}
+.gold-fill{opacity:0;transition:opacity .4s}
+.barrel.played .wood{opacity:0}
+.barrel.played .gold-fill{opacity:1}
+.barrel.played{filter:drop-shadow(0 0 1.8vh rgba(247,201,72,.95));animation:pop .6s cubic-bezier(.2,1.7,.4,1)}
+.barrel.played .num{fill:#4a1a05;text-shadow:none}
+@keyframes pop{0%{transform:scale(.4) rotate(-22deg)}55%{transform:scale(1.22) rotate(7deg)}100%{transform:scale(1)}}
+.barrel.now{transform:translateY(-1.2vh) scale(1.14) rotate(-3deg);
+  filter:drop-shadow(0 0 3vh rgba(255,220,110,1)) brightness(1.12);
+  animation:wiggle .7s ease-in-out infinite alternate;z-index:3}
+@keyframes wiggle{from{transform:translateY(-1vh) scale(1.12) rotate(-4deg)}to{transform:translateY(-1.7vh) scale(1.16) rotate(4deg)}}
+.barrel .num{font-size:3.4vh;font-weight:900;fill:#ffe9a8;letter-spacing:-.02em;
+  font-family:Georgia,"Times New Roman",serif}
+@media(max-width:760px){
+  #grid{width:96vw;gap:.7vh .5vw;padding:1vh .8vw 1.2vh;border-radius:2vh}
+  .barrel .num{font-size:1.55vh}
+  #title-band h1{font-size:2.5vh}
+}
 
-/* ===== мешочек + выпавший бочонок ===== */
-#bag-stage{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 50%, rgba(20,6,2,.55), rgba(8,2,0,.86))}
-#bag-stage.on{display:flex}
-#bag-wrap{position:relative;width:34vh;height:38vh;display:flex;align-items:center;justify-content:center}
-#bag-svg{width:100%;height:100%;filter:drop-shadow(0 2vh 3vh rgba(0,0,0,.7)) drop-shadow(0 0 4vh rgba(247,201,72,.25));
-  transform-origin:50% 92%}
-.shaking #bag-svg{animation:bagshake .28s ease-in-out infinite}
-@keyframes bagshake{0%,100%{transform:rotate(-5deg) translateY(0)}
-  25%{transform:rotate(5deg) translateY(-1.2vh)}50%{transform:rotate(-6deg)}
-  75%{transform:rotate(4deg) translateY(-1.6vh)}}
-#bag-glow{position:absolute;width:50vh;height:50vh;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle, rgba(247,201,72,.35), transparent 65%);opacity:0;transition:opacity .4s}
-.shaking #bag-glow{opacity:1;animation:glowpulse .5s ease-in-out infinite alternate}
-@keyframes glowpulse{from{transform:scale(.9)}to{transform:scale(1.12)}}
-#fly-barrel{position:absolute;width:12vh;height:13vh;display:none;z-index:3}
-#fly-barrel.show{display:block;animation:fly 1s cubic-bezier(.15,1.4,.3,1) forwards}
-@keyframes fly{0%{transform:translate(0,4vh) scale(.15) rotate(-200deg);opacity:0}
-  50%{transform:translate(0,-9vh) scale(1.45) rotate(12deg);opacity:1}
-  100%{transform:translate(0,-13vh) scale(1.55) rotate(0deg);opacity:1}}
-#fly-barrel .num{font-size:4.8vh}
-#draw-caption{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font-size:3.4vh;color:var(--gold2);
-  letter-spacing:.06em;text-shadow:0 0 2vh rgba(247,201,72,.6)}
-#draw-caption.show{animation:capin .5s ease-out both}
-@keyframes capin{from{opacity:0;transform:translateY(2vh)}to{opacity:1;transform:none}}
+/* ===== сцена мешочка ===== */
+#bag-stage{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 55%, rgba(70,14,8,.94) 0%, rgba(18,5,3,.97) 60%, #080201 100%)}
+#bag-stage.on{display:flex;animation:stagein .45s ease-out}
+@keyframes stagein{from{opacity:0}to{opacity:1}}
+#bag-glow{position:absolute;width:95vmin;height:95vmin;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(255,190,70,.38), rgba(220,70,30,.12) 45%, transparent 68%);
+  opacity:.35;transition:opacity .4s}
+#bag-stage.shaking #bag-glow{opacity:1;animation:glowpulse .45s ease-in-out infinite alternate}
+@keyframes glowpulse{from{transform:scale(.88);opacity:.75}to{transform:scale(1.12);opacity:1}}
+#bag-wrap{position:relative;width:58vmin;height:58vmin;display:flex;align-items:center;justify-content:center;
+  margin-top:4vmin}
+#bag-img{width:100%;height:100%;object-fit:contain;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 74%, transparent 97%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 74%, transparent 97%);
+  transform-origin:50% 82%;
+  filter:brightness(1.55) contrast(1.1) saturate(1.2) drop-shadow(0 0 4vmin rgba(255,170,60,.5))}
+#bag-stage.shaking #bag-img{animation:bagshake .26s ease-in-out infinite}
+@keyframes bagshake{
+  0%,100%{transform:rotate(-5deg) translateY(0) scale(1)}
+  20%{transform:rotate(6deg) translateY(-1.4vmin) scale(1.03)}
+  40%{transform:rotate(-7deg) translateY(-.4vmin) scale(1)}
+  60%{transform:rotate(5deg) translateY(-1.8vmin) scale(1.04)}
+  80%{transform:rotate(-4deg) translateY(-.6vmin) scale(1)}}
+/* искры из мешка */
+.spark{position:absolute;left:50%;top:42%;width:1.1vmin;height:1.1vmin;border-radius:50%;
+  background:radial-gradient(circle,#fff8d0,#f7c948 45%,transparent 70%);pointer-events:none;
+  animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{from{transform:translate(0,0) scale(1);opacity:1}
+  to{transform:translate(var(--dx), var(--dy)) scale(.2);opacity:0}}
+
+#fly-barrel{position:absolute;left:50%;top:8%;width:15vmin;height:16.5vmin;display:none;z-index:5;
+  margin-left:-7.5vmin}
+#fly-barrel.show{display:block;animation:fly 1.25s cubic-bezier(.16,1.25,.3,1) forwards}
+@keyframes fly{
+  0%{transform:translateY(18vmin) scale(.06) rotate(-320deg);opacity:0}
+  45%{transform:translateY(-12vmin) scale(1.28) rotate(14deg);opacity:1}
+  70%{transform:translateY(-9vmin) scale(1.12) rotate(-4deg)}
+  100%{transform:translateY(-10vmin) scale(1.18) rotate(0deg);opacity:1}}
+#fly-barrel svg{width:100%;height:100%;filter:drop-shadow(0 0 3.2vmin rgba(255,200,80,.95))}
+#fly-barrel .num{font-size:40px}
+#now-badge .mini .num{font-size:30px}
+
+#draw-caption{position:absolute;bottom:5vh;left:0;right:0;text-align:center;padding:0 4vw}
+#draw-caption .big{font-size:4.6vh;font-weight:900;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fffbe6,#ffe79a 40%,#f7c948 70%,#a46a10);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .25vh 0 rgba(60,20,0,.9)) drop-shadow(0 0 2.4vh rgba(247,201,72,.5))}
+#draw-caption .sub{font-size:2.4vh;color:#f0d6a6;margin-top:.6vh;letter-spacing:.04em}
+#draw-caption.show{animation:capin .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes capin{from{opacity:0;transform:translateY(3vh) scale(.96)}to{opacity:1;transform:none}}
 
 /* ===== экран песни ===== */
 #stage{position:fixed;inset:0;z-index:20;display:none;background:#000}
-#stage.on{display:block}
+#stage.on{display:block;animation:stagein .5s ease-out}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#stage-frame{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 12vh rgba(0,0,0,.85), inset 0 0 0 .6vh rgba(247,201,72,.55)}
+#stage-frame{position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 14vh rgba(0,0,0,.85), inset 0 0 0 .55vh rgba(247,201,72,.65)}
 #now-badge{position:absolute;top:3vh;left:3vh;z-index:6;display:flex;align-items:center;gap:1.4vh;
-  background:linear-gradient(180deg, rgba(30,10,4,.9), rgba(15,5,2,.9));
-  border:.35vh solid var(--gold);border-radius:2vh;padding:1vh 2.2vh 1vh 1vh;
-  box-shadow:0 0 3vh rgba(247,201,72,.35), 0 1vh 2vh rgba(0,0,0,.7)}
-#now-badge .mini{width:5.6vh;height:6vh;flex:0 0 auto}
-#now-badge .mini .num{font-size:2.2vh}
-#now-badge .txt{display:flex;flex-direction:column}
-#now-badge b{font-size:3vh;color:var(--gold2);line-height:1.1}
+  background:linear-gradient(180deg, rgba(40,12,5,.92), rgba(15,5,2,.92));
+  border:.3vh solid var(--gold);border-radius:2vh;padding:1vh 2.4vh 1vh 1vh;
+  box-shadow:0 0 3.4vh rgba(247,201,72,.35), 0 1vh 2.4vh rgba(0,0,0,.75)}
+#now-badge .mini{width:6vh;height:6.4vh;flex:0 0 auto}
+#now-badge b{font-size:3vh;color:var(--gold2);line-height:1.15;display:block}
 #now-badge span{font-size:1.9vh;color:#e7cba0}
-#end-hint{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:1.7vh;color:rgba(255,240,210,.55)}
+#end-hint{position:absolute;bottom:2.6vh;left:0;right:0;text-align:center;font-size:1.6vh;
+  color:rgba(255,240,210,.5);letter-spacing:.05em}
 
-@media(max-width:760px){
-  #grid{width:96vw;gap:.8vh .6vw;padding:1vh 1vw 1.2vh;border-radius:2vh}
-  .barrel .num{font-size:1.55vh}
-  #title-band h1{font-size:2.6vh}
-}
-
-/* призрачный предпросмотр */
-.preview-flag #bgfx,.preview-flag #smoke{display:none}
-.preview-flag .rays{animation:none}
+/* предпросмотр */
+.preview-flag #smoke,.preview-flag #bgfx{display:none}
+.preview-flag #smoke,.preview-flag #bgfx{display:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gWood" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3a1708"/><stop offset=".14" stop-color="#8a4a1e"/>
+      <stop offset=".3" stop-color="#cf8544"/><stop offset=".42" stop-color="#e3a15e"/>
+      <stop offset=".55" stop-color="#a85f28"/><stop offset=".8" stop-color="#6b3412"/>
+      <stop offset="1" stop-color="#2e1106"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#7a4a08"/><stop offset=".2" stop-color="#f7c948"/>
+      <stop offset=".38" stop-color="#fff6d0"/><stop offset=".55" stop-color="#f7c948"/>
+      <stop offset=".8" stop-color="#c08418"/><stop offset="1" stop-color="#5e3606"/>
+    </linearGradient>
+    <linearGradient id="gGoldBody" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a5508"/><stop offset=".16" stop-color="#f2b92e"/>
+      <stop offset=".34" stop-color="#fff3b8"/><stop offset=".5" stop-color="#f7c948"/>
+      <stop offset=".74" stop-color="#d39a20"/><stop offset="1" stop-color="#6e4206"/>
+    </linearGradient>
+    <linearGradient id="gWoodV" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="rgba(255,225,170,.28)"/><stop offset=".25" stop-color="rgba(255,225,170,0)"/>
+      <stop offset=".78" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.55)"/>
+    </linearGradient>
+    <linearGradient id="gHoops" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#6e4206"/><stop offset=".22" stop-color="#f7c948"/>
+      <stop offset=".38" stop-color="#fff9e0"/><stop offset=".55" stop-color="#f0b830"/>
+      <stop offset=".82" stop-color="#b47a12"/><stop offset="1" stop-color="#4e2c04"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<img id="bg-img" src="assets/bg.jpg" alt="">
 <canvas id="smoke"></canvas>
-<div class="rays"></div>
 <canvas id="bgfx"></canvas>
-<div class="vign"></div>
-<div class="orn-top"></div><div class="orn-bot"></div>
+<div id="light"></div>
+<div class="sweep"></div>
 
 <div id="main">
   <div id="title-band">
     <h1>МУЗЫКАЛЬНОЕ ЛОТО</h1>
     <svg class="kdiv" viewBox="0 0 700 24" preserveAspectRatio="none">
-      <defs><linearGradient id="kg" x1="0" x2="1"><stop offset="0" stop-color="#f7c948" stop-opacity="0"/><stop offset=".5" stop-color="#ffe79a"/><stop offset="1" stop-color="#f7c948" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="kg" x1="0" x2="1"><stop offset="0" stop-color="#f7c948" stop-opacity="0"/><stop offset=".5" stop-color="#fff3c0"/><stop offset="1" stop-color="#f7c948" stop-opacity="0"/></linearGradient></defs>
       <path d="M0 12 Q35 0 70 12 T140 12 T210 12 T280 12 T350 12 T420 12 T490 12 T560 12 T630 12 T700 12" stroke="url(#kg)" stroke-width="2.5" fill="none"/>
       <circle cx="140" cy="12" r="5" fill="#e8542f"/><circle cx="350" cy="12" r="6" fill="#f7c948"/><circle cx="560" cy="12" r="5" fill="#e8542f"/>
     </svg>
@@ -161,35 +196,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(elli
 <div id="bag-stage">
   <div id="bag-glow"></div>
   <div id="bag-wrap">
-    <svg id="bag-svg" viewBox="0 0 220 240">
-      <defs>
-        <radialGradient id="bg1" cx=".35" cy=".3" r=".9">
-          <stop offset="0" stop-color="#a85c26"/><stop offset=".5" stop-color="#6b3412"/><stop offset="1" stop-color="#351608"/>
-        </radialGradient>
-        <pattern id="brd" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
-          <path d="M0 7 Q3.5 0 7 7 T14 7" stroke="#f7c948" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
-        </pattern>
-      </defs>
-      <path d="M110 16 C142 16 150 34 148 50 C186 70 208 124 208 170 C208 212 164 230 110 230 C56 230 12 212 12 170 C12 124 34 70 72 50 C70 34 78 16 110 16 Z" fill="url(#bg1)" stroke="#2a1006" stroke-width="4"/>
-      <path d="M110 16 C142 16 150 34 148 50 C186 70 208 124 208 170 C208 212 164 230 110 230 C56 230 12 212 12 170 C12 124 34 70 72 50 C70 34 78 16 110 16 Z" fill="url(#brd)"/>
-      <path d="M84 20 Q110 42 136 20" fill="none" stroke="#f7c948" stroke-width="6" stroke-linecap="round"/>
-      <path d="M72 50 Q110 64 148 50" fill="none" stroke="#f7c948" stroke-opacity=".7" stroke-width="4"/>
-      <circle cx="110" cy="140" r="46" fill="none" stroke="#f7c948" stroke-opacity=".5" stroke-width="3" stroke-dasharray="6 6"/>
-      <text x="110" y="154" text-anchor="middle" font-size="40" font-weight="bold" fill="#f7c948" font-family="Georgia">40</text>
-    </svg>
-    <div id="fly-barrel" class="barrel"><div class="body"></div><div class="num"></div></div>
+    <img id="bag-img" src="assets/bag.jpg" alt="">
+    <div id="fly-barrel" class="barrel"></div>
   </div>
-  <div id="draw-caption"></div>
+  <div id="draw-caption"><div class="big"></div><div class="sub"></div></div>
 </div>
 
 <div id="stage">
   <video id="video" playsinline></video>
   <div id="stage-frame"></div>
   <div id="now-badge">
-    <div class="mini barrel"><div class="body"></div><div class="num" id="badge-n">—</div></div>
-    <div class="txt"><b id="badge-song"></b><span id="badge-artist"></span></div>
+    <div class="mini barrel" id="badge-barrel"></div>
+    <div><b id="badge-song"></b><span id="badge-artist"></span></div>
   </div>
-  <div id="end-hint">Пробел или «Продолжить игру» — вернуться к табло</div>
+  <div id="end-hint">ПРОБЕЛ ИЛИ «ПРОДОЛЖИТЬ ИГРУ» — ВЕРНУТЬСЯ К ТАБЛО</div>
 </div>
 
 <script src="shim.js"></script>

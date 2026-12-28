@@ -99,6 +99,7 @@ ipcMain.handle('save-lyrics', (e, n, data) => {
 });
 
 ipcMain.handle('new-game', () => {
+  clearTimeout(drawTimer);
   setState({ mode: 'idle', current: null, played: [] });
   return true;
 });
@@ -116,7 +117,7 @@ ipcMain.handle('draw-random', () => {
     if (state.mode !== 'drawing' || state.current !== n) return;
     const played = state.played.includes(n) ? state.played : state.played.concat(n);
     setState({ mode: 'playing', current: n, played });
-  }, 2000);
+  }, 4200);
   return { ok: true, n };
 });
 
