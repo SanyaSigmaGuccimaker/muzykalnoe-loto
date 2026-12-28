@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Музыкальное лото — экран гостей</title>
+<style>
+:root{
+  --red:#c62b1e; --red2:#e8542f; --gold:#f6c445; --gold2:#ffdf7e;
+  --dark:#2a0f06; --cream:#fdf3dd; --green:#1e6b3a;
+}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#2a0f06;
+  font-family:"Georgia","Times New Roman",serif;color:var(--cream)}
+
+/* ===== фоновые эффекты ===== */
+#bgfx{position:fixed;inset:0;z-index:0}
+.rays{position:fixed;left:50%;top:50%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(rgba(246,196,69,.05) 0 6deg, transparent 6deg 14deg);
+  border-radius:50%;animation:spin 90s linear infinite;z-index:1;pointer-events:none}
+.rays2{position:fixed;left:50%;top:50%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(rgba(200,43,30,.06) 0 4deg, transparent 4deg 11deg);
+  border-radius:50%;animation:spin 140s linear infinite reverse;z-index:1;pointer-events:none}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.vign{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(26,10,3,.85) 100%)}
+#title-band{position:relative;z-index:5;text-align:center;padding-top:2.2vh}
+#title-band h1{font-size:4.2vh;letter-spacing:.14em;color:var(--gold2);
+  text-shadow:0 2px 0 #7a3b10,0 4px 18px rgba(0,0,0,.6)}
+.khokhloma-divider{width:46%;height:2.6vh;margin:.4vh auto 0;opacity:.9}
+
+/* ===== табло ===== */
+#board-wrap{position:relative;z-index:5;display:flex;justify-content:center;
+  align-items:center;gap:3vw;margin-top:1.5vh}
+@media(max-width:760px){
+  #board-wrap{flex-direction:column;gap:3vh}
+  #grid{width:min(88vw,60vh)}
+  #bag-zone{width:26vh;max-width:56vw}
+  #title-band h1{font-size:3.2vh}
+}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:1.1vh;
+  width:min(58vw,78vh)}
+.cell{aspect-ratio:1;border-radius:50%;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.4vh;font-weight:bold;color:var(--gold2);
+  background:radial-gradient(circle at 35% 30%, #4a2210, #2a0f06 70%);
+  border:.5vh solid #7a3b10;
+  box-shadow:inset 0 0 1vh rgba(0,0,0,.7), 0 .5vh 1.2vh rgba(0,0,0,.5);
+  transition:transform .25s, background .4s, box-shadow .4s}
+.cell.played{color:#5a1c08;
+  background:radial-gradient(circle at 35% 30%, var(--gold2), var(--gold) 55%, #caa02c 100%);
+  border-color:#8a5a10;
+  box-shadow:inset 0 0 .8vh rgba(122,59,16,.35), 0 0 1.6vh rgba(246,196,69,.75);
+  animation:pop-in .5s cubic-bezier(.2,1.6,.4,1)}
+.cell.now{transform:scale(1.16) rotate(-4deg);z-index:3;
+  box-shadow:0 0 2.4vh var(--gold),0 0 5vh rgba(246,196,69,.6);
+  animation:wiggle .8s ease-in-out infinite alternate}
+@keyframes pop-in{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes wiggle{from{transform:scale(1.12) rotate(-3deg)}to{transform:scale(1.18) rotate(3deg)}}
+
+/* ===== мешочек ===== */
+#bag-zone{position:relative;width:26vw;max-width:34vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end}
+#bag{width:100%;filter:drop-shadow(0 1vh 2vh rgba(0,0,0,.6));
+  transform-origin:50% 100%}
+.shaking #bag{animation:shake .35s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(-3deg) translateY(0)}
+  25%{transform:rotate(4deg) translateY(-1vh)}50%{transform:rotate(-5deg)}
+  75%{transform:rotate(3deg) translateY(-1.4vh)}}
+#drawn{position:absolute;left:50%;top:-6%;transform:translateX(-50%);z-index:9;
+  width:11vh;height:11vh;border-radius:50%;display:none;
+  align-items:center;justify-content:center;
+  font-size:4.6vh;font-weight:bold;color:#5a1c08;
+  background:radial-gradient(circle at 32% 28%, var(--gold2), var(--gold) 55%, #caa02c 100%);
+  border:.7vh solid #8a5a10;
+  box-shadow:0 0 3vh var(--gold),0 0 7vh rgba(246,196,69,.5),inset 0 0 1.4vh rgba(122,59,16,.4)}
+#drawn.show{display:flex;animation:barrel-fly .9s cubic-bezier(.2,1.5,.35,1) forwards}
+@keyframes barrel-fly{0%{transform:translateX(-50%) scale(.1) rotate(-180deg);opacity:0}
+  55%{transform:translateX(-50%) scale(1.35) rotate(10deg);opacity:1}
+  100%{transform:translateX(-50%) scale(1)}}
+#song-name{position:relative;z-index:5;text-align:center;height:6vh;margin-top:1vh;
+  font-size:3vh;color:var(--gold2);opacity:0;transition:opacity .6s}
+#song-name.show{opacity:1}
+
+/* ===== экран песни / караоке ===== */
+#stage{position:fixed;inset:0;z-index:20;display:none;background:#000}
+#stage.on{display:block}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#karaoke{position:absolute;left:0;right:0;bottom:6vh;text-align:center;padding:0 6vw;
+  pointer-events:none}
+#kara-line{display:inline-block;font-size:5.4vh;font-weight:bold;letter-spacing:.03em;
+  color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.9),0 0 2vh rgba(0,0,0,.8);
+  background:rgba(0,0,0,.35);padding:1.2vh 3vh;border-radius:2vh;backdrop-filter:blur(4px)}
+#kara-line .w{transition:color .08s, text-shadow .08s}
+#kara-line .w.done{color:var(--gold)}
+#next-line{display:block;margin-top:1.2vh;font-size:3.2vh;color:rgba(255,255,255,.65);
+  text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#now-badge{position:absolute;top:3vh;left:3vh;z-index:6;background:rgba(26,10,3,.75);
+  border:.4vh solid var(--gold);border-radius:2vh;padding:1vh 2.4vh;font-size:2.8vh;color:var(--gold2);
+  box-shadow:0 0 2vh rgba(0,0,0,.6)}
+#now-badge b{font-size:4vh;color:#fff}
+
+/* ===== ожидание ===== */
+#idle-hint{position:relative;z-index:5;text-align:center;margin-top:3vh;font-size:2.6vh;
+  color:rgba(253,243,221,.75);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+.preview #bgfx,.preview .rays{animation:none}
+.preview-wrap{transform-origin:top left}
+</style>
+</head>
+<body>
+<div class="rays"></div><div class="rays2"></div><div class="vign"></div>
+<canvas id="bgfx"></canvas>
+
+<div id="main">
+  <div id="title-band">
+    <h1>МУЗЫКАЛЬНОЕ ЛОТО</h1>
+    <svg class="khokhloma-divider" viewBox="0 0 600 30" preserveAspectRatio="none">
+      <path d="M0 15 Q30 0 60 15 T120 15 T180 15 T240 15 T300 15 T360 15 T420 15 T480 15 T540 15 T600 15"
+        stroke="#f6c445" stroke-width="3" fill="none"/>
+      <circle cx="120" cy="15" r="6" fill="#e8542f"/><circle cx="300" cy="15" r="6" fill="#e8542f"/>
+      <circle cx="480" cy="15" r="6" fill="#e8542f"/>
+    </svg>
+  </div>
+
+  <div id="board-wrap">
+    <div id="grid"></div>
+    <div id="bag-zone">
+      <div id="drawn"><span id="drawn-n"></span></div>
+      <svg id="bag" viewBox="0 0 200 220">
+        <defs>
+          <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8a4a1e"/><stop offset=".5" stop-color="#6b3412"/>
+            <stop offset="1" stop-color="#4a220c"/>
+          </linearGradient>
+        </defs>
+        <path d="M100 18 C130 18 138 34 136 48 C170 66 190 116 190 158 C190 196 150 212 100 212 C50 212 10 196 10 158 C10 116 30 66 64 48 C62 34 70 18 100 18 Z" fill="url(#bg1)" stroke="#3a1a08" stroke-width="4"/>
+        <path d="M78 22 Q100 40 122 22" fill="none" stroke="#f6c445" stroke-width="5" stroke-linecap="round"/>
+        <path d="M46 100 Q60 130 42 160 M78 76 Q90 120 74 168 M122 76 Q110 120 126 168 M154 100 Q140 130 158 160" stroke="rgba(246,196,69,.35)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="100" cy="120" r="30" fill="#f6c445" opacity=".12"/>
+        <text x="100" y="132" text-anchor="middle" font-size="30" fill="#f6c445" font-family="Georgia" opacity=".8">40</text>
+      </svg>
+    </div>
+  </div>
+  <div id="song-name"></div>
+  <div id="idle-hint">Ведущий тянет бочонок…</div>
+</div>
+
+<div id="stage">
+  <video id="video" playsinline></video>
+  <div id="karaoke"><span id="kara-line"></span><span id="next-line"></span></div>
+  <div id="now-badge">Бочонок <b id="badge-n">—</b> · <span id="badge-song"></span></div>
+</div>
+
+<script src="shim.js"></script>
+<script src="board.js"></script>
+</body>
+</html>

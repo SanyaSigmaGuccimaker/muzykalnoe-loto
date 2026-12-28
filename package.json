@@ -1,0 +1,34 @@
+{
+  "name": "muzykalnoe-loto",
+  "productName": "Музыкальное лото",
+  "version": "1.0.0",
+  "description": "Музыкальное лото — игровое шоу в стиле русского лото",
+  "main": "main.js",
+  "author": "ML AI Code",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir --x64",
+    "dist-portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ru.loto.muzykalnoe",
+    "productName": "Музыкальное лото",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "data/**",
+      "songs/**"
+    ],
+    "win": {
+      "target": [{ "target": "dir" }],
+      "signAndEditExecutable": false
+    },
+    "compression": "store"
+  }
+}

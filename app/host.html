@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Музыкальное лото — панель ведущего</title>
+<style>
+:root{--red:#c62b1e;--gold:#f6c445;--gold2:#ffdf7e;--dark:#2a0f06;--cream:#fdf3dd;--green:#1e6b3a}
+*{box-sizing:border-box;user-select:none}
+body{margin:0;font-family:"Georgia",serif;background:radial-gradient(ellipse at 30% 0%, #3d1a09, #1a0d05 70%);
+  color:var(--cream);min-height:100vh}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 30px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+header h1{font-size:26px;color:var(--gold2);letter-spacing:.08em;margin:0;flex:1}
+.badge{background:rgba(0,0,0,.35);border:1px solid var(--gold);color:var(--gold2);
+  border-radius:10px;padding:6px 14px;font-size:14px}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+.panel{background:rgba(0,0,0,.35);border:1px solid #7a3b10;border-radius:14px;padding:16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.panel h2{margin:0 0 12px;font-size:17px;color:var(--gold);letter-spacing:.05em}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;
+  font-size:16px;padding:12px 18px;color:#3a1a08;font-weight:bold;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));
+  box-shadow:0 4px 0 #8a5a10, 0 6px 14px rgba(0,0,0,.4);transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a10}
+button:disabled{opacity:.45;cursor:default}
+button.big{width:100%;font-size:21px;padding:18px;margin-bottom:10px}
+button.red{background:linear-gradient(180deg,#f0603f,var(--red));color:#fff;box-shadow:0 4px 0 #6b130c,0 6px 14px rgba(0,0,0,.4)}
+button.green{background:linear-gradient(180deg,#3fae6c,var(--green));color:#fff;box-shadow:0 4px 0 #0d3a1e,0 6px 14px rgba(0,0,0,.4)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=number],select{font-family:inherit;font-size:18px;padding:10px 12px;border-radius:10px;
+  border:2px solid #7a3b10;background:#3d1a09;color:var(--gold2);width:110px}
+select{width:auto;min-width:220px}
+.status{font-size:14px;color:#d8b98a;margin-top:8px;min-height:20px}
+
+/* мини-табло */
+#mini{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:8px}
+.mini-cell{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:bold;color:var(--gold2);
+  background:#3d1a09;border:2px solid #7a3b10}
+.mini-cell.played{color:#5a1c08;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold));
+  border-color:#8a5a10;box-shadow:0 0 8px rgba(246,196,69,.6)}
+
+/* предпросмотр */
+#preview-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;
+  overflow:hidden;border:1px solid #7a3b10}
+#preview-box iframe{position:absolute;top:0;left:0;width:1280px;height:720px;
+  transform-origin:top left;border:0;pointer-events:none}
+
+/* модальное окно */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;
+  align-items:center;justify-content:center;z-index:50}
+.modal-mask.show{display:flex}
+.modal{background:#3d1a09;border:2px solid var(--gold);border-radius:16px;padding:26px 30px;
+  text-align:center;max-width:420px;box-shadow:0 0 40px rgba(246,196,69,.25)}
+.modal h3{margin:0 0 10px;color:var(--gold2);font-size:20px}
+.modal p{margin:0 0 20px;color:#d8b98a;font-size:15px}
+.modal .row{justify-content:center}
+
+/* караоке-редактор */
+#lyr-editor textarea{width:100%;height:150px;background:#2a0f06;color:var(--cream);
+  border:2px solid #7a3b10;border-radius:10px;font-family:inherit;font-size:15px;padding:10px;resize:vertical}
+#lyr-rows{max-height:180px;overflow-y:auto;margin-top:8px;font-size:14px}
+.lyr-row{display:flex;gap:8px;padding:4px 6px;border-radius:6px;align-items:center}
+.lyr-row.cur{background:rgba(246,196,69,.18)}
+.lyr-row .t{width:70px;color:var(--gold2);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>МУЗЫКАЛЬНОЕ ЛОТО · панель ведущего</h1>
+    <span class="badge">Сыграно: <b id="cnt">0</b>/40</span>
+    <span class="badge" id="guest-badge">Экран гостей: выкл</span>
+  </header>
+
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <h2>Игра</h2>
+        <button class="big" id="btn-draw">🎲 Случайный бочонок</button>
+        <div class="row">
+          <input type="number" id="num" min="1" max="40" placeholder="№">
+          <button id="btn-play">▶ Играть этот номер</button>
+          <button class="red" id="btn-stop">⏹ Продолжить игру (пробел)</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="green" id="btn-new">♻ Новая игра</button>
+        </div>
+        <div class="status" id="status"></div>
+        <div id="mini"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Экраны</h2>
+        <div class="row">
+          <select id="disp"></select>
+          <button id="btn-refresh-disp">Обновить</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="btn-guest-on">🖥 Включить экран гостей</button>
+          <button id="btn-guest-off">⬛ Выключить экран гостей</button>
+        </div>
+        <div class="status">Второй монитор находится автоматически при подключении.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Предпросмотр экрана гостей</h2>
+        <div id="preview-box"><iframe id="preview" src="board.html?preview=1"></iframe></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px" id="lyr-editor">
+        <h2>Караоке-текст</h2>
+        <div class="row">
+          <input type="number" id="lyr-n" min="1" max="40" placeholder="№" style="width:80px">
+          <button id="btn-lyr-load">Загрузить</button>
+        </div>
+        <textarea id="lyr-text" placeholder="Вставьте текст песни — одна строка на строку. Затем нажмите «Запись таймингов» и кликайте строки в такт песне."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="red" id="btn-lyr-sync">⏺ Запись таймингов</button>
+          <button id="btn-lyr-save">💾 Сохранить</button>
+        </div>
+        <div class="status" id="lyr-status"></div>
+        <div id="lyr-rows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="modal-new">
+  <div class="modal">
+    <h3>Новая игра?</h3>
+    <p>Все сыгранные бочонки будут сброшены. Продолжить?</p>
+    <div class="row">
+      <button class="red" id="modal-yes">Да, новая игра</button>
+      <button id="modal-no">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="shim.js"></script>
+<script src="host.js"></script>
+</body>
+</html>
