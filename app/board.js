@@ -1,164 +1,138 @@
 'use strict';
-/* Экран гостей: табло 1-40, мешочек, песня с караоке */
+/* Экран гостей: табло-бочонки 1-40, мешочек, песня */
 const isPreview = new URLSearchParams(location.search).has('preview');
+if (isPreview) document.body.classList.add('preview-flag');
 
 let songs = [];
 let state = null;
-let lyrics = null;
-let lyricsN = null;
 const video = document.getElementById('video');
 
-/* ---------- фон: хохломские искры ---------- */
+/* ---------- фоновые эффекты: дым + искры ---------- */
+const smoke = document.getElementById('smoke'), sctx = smoke.getContext('2d');
 const cv = document.getElementById('bgfx'), ctx = cv.getContext('2d');
-let parts = [];
+let parts = [], blobs = [];
 function resize() {
   cv.width = innerWidth; cv.height = innerHeight;
+  smoke.width = Math.max(1, innerWidth / 4); smoke.height = Math.max(1, innerHeight / 4);
 }
 addEventListener('resize', resize); resize();
-for (let i = 0; i < 60; i++) parts.push(mkPart());
+for (let i = 0; i < 26; i++) blobs.push({
+  x: Math.random(), y: Math.random(), r: .18 + Math.random() * .25,
+  vx: (Math.random() - .5) * .0007, vy: -.0004 - Math.random() * .0009,
+  a: Math.random() * 6, hue: Math.random() < .75 ? '247,180,60' : '230,80,40', o: .05 + Math.random() * .08
+});
+for (let i = 0; i < 70; i++) parts.push(mkPart());
 function mkPart() {
   return { x: Math.random() * cv.width, y: Math.random() * cv.height,
-    r: 1.5 + Math.random() * 3.5, vy: 0.2 + Math.random() * 0.6,
-    vx: (Math.random() - .5) * .3, a: Math.random() * Math.PI,
-    hue: Math.random() < .5 ? '#f6c445' : '#e8542f', o: .25 + Math.random() * .5 };
+    r: 1.2 + Math.random() * 3.4, vy: 0.25 + Math.random() * 0.8,
+    vx: (Math.random() - .5) * .45, a: Math.random() * Math.PI,
+    hue: Math.random() < .6 ? '247,201,72' : '240,86,46', o: .25 + Math.random() * .6 };
 }
 (function loop() {
+  /* дым */
+  sctx.clearRect(0, 0, smoke.width, smoke.height);
+  for (const b of blobs) {
+    b.x += b.vx; b.y += b.vy; b.a += .002;
+    if (b.y < -.3) { b.y = 1.3; b.x = Math.random(); }
+    const px = (b.x + Math.sin(b.a) * .04) * smoke.width, py = b.y * smoke.height;
+    const r = b.r * smoke.width;
+    const g = sctx.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(${b.hue},${b.o})`); g.addColorStop(1, `rgba(${b.hue},0)`);
+    sctx.fillStyle = g; sctx.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  /* искры и лепестки */
   ctx.clearRect(0, 0, cv.width, cv.height);
   for (const p of parts) {
-    p.y -= p.vy; p.x += p.vx; p.a += .04;
-    if (p.y < -12) { Object.assign(p, mkPart()); p.y = cv.height + 10; }
+    p.y -= p.vy; p.x += p.vx; p.a += .05;
+    if (p.y < -14) { Object.assign(p, mkPart()); p.y = cv.height + 10; }
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
-    ctx.globalAlpha = p.o * (.6 + .4 * Math.sin(p.a * 2));
-    ctx.fillStyle = p.hue;
-    ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.7, p.r * .7, 0, 0, 7); ctx.fill();
+    const tw = .55 + .45 * Math.sin(p.a * 2.5);
+    ctx.globalAlpha = p.o * tw;
+    ctx.fillStyle = `rgb(${p.hue})`;
+    ctx.shadowColor = `rgb(${p.hue})`; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.7, p.r * .65, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
   requestAnimationFrame(loop);
 })();
 
-/* ---------- табло ---------- */
+/* ---------- табло из бочонков ---------- */
 const grid = document.getElementById('grid');
-function buildGrid() {
-  grid.innerHTML = '';
-  for (let i = 1; i <= 40; i++) {
-    const c = document.createElement('div');
-    c.className = 'cell'; c.id = 'cell-' + i; c.textContent = i;
-    grid.appendChild(c);
-  }
+for (let i = 1; i <= 40; i++) {
+  const b = document.createElement('div');
+  b.className = 'barrel'; b.id = 'barrel-' + i;
+  b.innerHTML = `<div class="body"></div><div class="num">${i}</div>`;
+  grid.appendChild(b);
 }
-buildGrid();
 function markCells() {
   if (!state) return;
   for (let i = 1; i <= 40; i++) {
-    const c = document.getElementById('cell-' + i);
-    if (!c) continue;
-    c.classList.toggle('played', state.played.includes(i));
-    c.classList.toggle('now', state.current === i && state.mode !== 'playing');
+    const b = document.getElementById('barrel-' + i);
+    b.classList.toggle('played', state.played.includes(i));
+    b.classList.toggle('now', state.current === i && state.mode === 'drawing');
   }
 }
-
-/* ---------- караоке ---------- */
-async function loadLyrics(n) {
-  if (lyricsN === n && lyrics) return lyrics;
-  lyrics = await window.loto.getLyrics(n);
-  lyricsN = n;
-  return lyrics;
-}
-function renderKaraoke(t) {
-  if (!lyrics || !lyrics.lines || !lyrics.lines.length) return;
-  let idx = -1;
-  for (let i = 0; i < lyrics.lines.length; i++) if (lyrics.lines[i].t <= t) idx = i;
-  const lineEl = document.getElementById('kara-line');
-  const nextEl = document.getElementById('next-line');
-  if (idx < 0) { lineEl.innerHTML = '&nbsp;'; nextEl.textContent = ''; return; }
-  const line = lyrics.lines[idx];
-  let html = '';
-  for (const w of line.words || []) {
-    const done = w.t <= t ? ' done' : '';
-    html += `<span class="w${done}">${escapeHtml(w.w)} </span>`;
-  }
-  lineEl.innerHTML = html || '&nbsp;';
-  const nxt = lyrics.lines[idx + 1];
-  nextEl.textContent = nxt ? nxt.words.map(w => w.w).join(' ') : '';
-}
-function escapeHtml(s) { return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 
 /* ---------- воспроизведение ---------- */
-async function playSong(n) {
+function playSong(n) {
   const song = songs.find(s => s.n === n) || { n, title: '', artist: '' };
   document.getElementById('badge-n').textContent = n;
-  document.getElementById('badge-song').textContent = song.title + ' — ' + song.artist;
-  lyrics = null; lyricsN = null;
+  document.getElementById('badge-song').textContent = song.title;
+  document.getElementById('badge-artist').textContent = song.artist;
   const hasVid = n < 40;
+  document.getElementById('stage').classList.add('on');
+  video.muted = isPreview;
   video.src = hasVid ? '../songs/song' + n + '.mp4' : '';
-  const stage = document.getElementById('stage');
-  stage.classList.add('on');
-  if (hasVid) {
-    try { await video.play(); } catch (e) {}
-    if (!isPreview) loadLyrics(n).then(() => renderKaraoke(video.currentTime || 0));
-  }
+  if (hasVid) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
 }
-
 function stopStage() {
-  video.pause(); video.removeAttribute('src'); video.load();
+  try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
   document.getElementById('stage').classList.remove('on');
-  lyrics = null; lyricsN = null;
 }
 
-/* ---------- реакция на состояние ---------- */
-window.loto.onState(async (s) => {
+/* ---------- сцена мешочка ---------- */
+const bagStage = document.getElementById('bag-stage');
+const fly = document.getElementById('fly-barrel');
+const caption = document.getElementById('draw-caption');
+let drawTimer = null;
+function showBag(n) {
+  clearTimeout(drawTimer);
+  document.getElementById('main').style.visibility = 'hidden';
+  bagStage.classList.add('on', 'shaking');
+  fly.classList.remove('show'); fly.classList.remove('played');
+  caption.classList.remove('show'); caption.textContent = '';
+  fly.querySelector('.num').textContent = '';
+  drawTimer = setTimeout(() => {
+    fly.querySelector('.num').textContent = n;
+    fly.classList.add('show');
+    bagStage.classList.remove('shaking');
+    const song = songs.find(x => x.n === n);
+    caption.textContent = song ? '№ ' + n + ' · ' + song.title : '№ ' + n;
+    caption.classList.add('show');
+  }, 1500);
+}
+function hideBag() {
+  clearTimeout(drawTimer);
+  bagStage.classList.remove('on', 'shaking');
+  document.getElementById('main').style.visibility = '';
+}
+
+/* ---------- состояние ---------- */
+window.loto.onState((s) => {
   state = s;
   markCells();
-  const name = document.getElementById('song-name');
-  const drawn = document.getElementById('drawn');
-  const hint = document.getElementById('idle-hint');
-  const bagZone = document.getElementById('bag-zone');
-
-  if (s.mode === 'playing') {
-    stopStage();
-    await playSong(s.current);
-    drawn.classList.remove('show');
-    name.classList.remove('show');
-    hint.style.display = 'none';
-  } else if (s.mode === 'drawing') {
-    stopStage();
-    hint.style.display = 'block';
-    hint.textContent = 'Ведущий достаёт бочонок…';
-    bagZone.classList.add('shaking');
-    drawn.classList.remove('show');
-    name.classList.remove('show');
-    void drawn.offsetWidth;
-    setTimeout(() => {
-      document.getElementById('drawn-n').textContent = s.current;
-      drawn.classList.add('show');
-      bagZone.classList.remove('shaking');
-      const song = songs.find(x => x.n === s.current);
-      if (song) { name.textContent = '№ ' + s.current + ' — ' + song.title + ' — ' + song.artist; name.classList.add('show'); }
-    }, 1400);
-  } else if (s.mode === 'board') {
-    hint.style.display = 'none';
-  } else { /* idle — новая игра */
-    stopStage();
-    hint.style.display = 'block';
-    hint.textContent = 'Новая игра! Ведущий тянет бочонок…';
-    document.getElementById('drawn').classList.remove('show');
-    name.classList.remove('show');
-  }
+  if (s.mode === 'drawing') { stopStage(); showBag(s.current); }
+  else if (s.mode === 'playing') { hideBag(); playSong(s.current); }
+  else { hideBag(); stopStage(); }
 });
 
-/* для караоке-синхронизатора в панели ведущего */
-window.__getVideoTime = () => (video.currentTime && !video.paused) ? video.currentTime : (window.__lyrTime || 0);
-
-video.addEventListener('timeupdate', () => {
-  if (isPreview) return;
-  renderKaraoke(video.currentTime);
-});
-video.addEventListener('ended', () => { if (!isPreview) window.loto.stopSong(); });
+if (!isPreview) video.addEventListener('ended', () => window.loto.stopSong());
 
 /* init */
 (async () => {
   songs = await window.loto.songsList();
   const r = await window.loto.init();
-  state = r.state;
-  markCells();
+  state = r.state; markCells();
+  if (state.mode === 'drawing') showBag(state.current);
+  else if (state.mode === 'playing') playSong(state.current);
 })();

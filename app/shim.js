@@ -14,7 +14,10 @@ if (!window.loto) {
       const rem = []; for (let i = 1; i <= 40; i++) if (!state.played.includes(i)) rem.push(i);
       if (!rem.length) return { ok: false, reason: 'Все песни сыграны' };
       const n = rem[Math.floor(Math.random() * rem.length)];
-      setState({ mode: 'drawing', current: n }); return { ok: true, n };
+      setState({ mode: 'drawing', current: n });
+      setTimeout(() => { if (state.mode === 'drawing' && state.current === n)
+        setState({ mode: 'playing', current: n, played: state.played.includes(n) ? state.played : state.played.concat(n) }); }, 2000);
+      return { ok: true, n };
     },
     playNumber: async (n) => { setState({ mode: 'playing', current: n, played: state.played.includes(n) ? state.played : state.played.concat(n) }); return { ok: true, n }; },
     stopSong: async () => { setState({ mode: 'board', current: null }); return true; },

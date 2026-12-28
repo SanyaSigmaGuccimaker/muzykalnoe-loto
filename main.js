@@ -103,24 +103,34 @@ ipcMain.handle('new-game', () => {
   return true;
 });
 
+let drawTimer = null;
+
 ipcMain.handle('draw-random', () => {
   const remaining = [];
   for (let i = 1; i <= 40; i++) if (!state.played.includes(i)) remaining.push(i);
   if (!remaining.length) return { ok: false, reason: 'Все 40 песен сыграны' };
   const n = remaining[Math.floor(Math.random() * remaining.length)];
+  clearTimeout(drawTimer);
   setState({ mode: 'drawing', current: n });
+  drawTimer = setTimeout(() => {
+    if (state.mode !== 'drawing' || state.current !== n) return;
+    const played = state.played.includes(n) ? state.played : state.played.concat(n);
+    setState({ mode: 'playing', current: n, played });
+  }, 2000);
   return { ok: true, n };
 });
 
 ipcMain.handle('play-number', (e, n) => {
   n = Number(n);
   if (!n || n < 1 || n > 40) return { ok: false, reason: 'Номер от 1 до 40' };
+  clearTimeout(drawTimer);
   const played = state.played.includes(n) ? state.played : state.played.concat(n);
   setState({ mode: 'playing', current: n, played });
   return { ok: true, n };
 });
 
 ipcMain.handle('stop-song', () => {
+  clearTimeout(drawTimer);
   setState({ mode: 'board', current: null });
   return true;
 });
