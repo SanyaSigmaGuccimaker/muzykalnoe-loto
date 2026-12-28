@@ -26,9 +26,17 @@
       "songs/**"
     ],
     "win": {
-      "target": [{ "target": "dir" }],
+      "target": [
+        {
+          "target": "dir"
+        }
+      ],
       "signAndEditExecutable": false
     },
     "compression": "store"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/oswald": "^6.0.1"
   }
 }

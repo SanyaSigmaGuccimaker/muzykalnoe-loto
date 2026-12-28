@@ -10,7 +10,8 @@ const status = $('status');
 const mini = $('mini');
 for (let i = 1; i <= 40; i++) {
   const c = document.createElement('div');
-  c.className = 'mini-b'; c.textContent = i; c.id = 'mc-' + i;
+  c.className = 'mini-b'; c.id = 'mc-' + i;
+  c.innerHTML = `<img src="assets/barrel.png" alt=""><span>${i}</span>`;
   mini.appendChild(c);
 }
 
