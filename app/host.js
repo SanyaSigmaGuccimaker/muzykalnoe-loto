@@ -6,6 +6,9 @@ let state = null;
 const $ = id => document.getElementById(id);
 const status = $('status');
 
+/* живой хохломский фон (облегчённый) */
+Khokhloma.mount($('kho-bg'), { lite: true, seed: 23 });
+
 /* мини-табло из бочонков */
 const mini = $('mini');
 for (let i = 1; i <= 40; i++) {
@@ -62,8 +65,13 @@ $('num').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-play')
 /* --- стоп / продолжить --- */
 $('btn-stop').onclick = () => window.loto.stopSong();
 addEventListener('keydown', e => {
+  if (e.code === 'Escape') {
+    if ($('modal-new').classList.contains('show')) { $('modal-no').click(); return; }
+    if ($('preview-panel').classList.contains('full')) { setPreviewFull(false); return; }
+  }
   if (e.code === 'Space' && !['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) {
     e.preventDefault();
+    if ($('modal-new').classList.contains('show')) return;
     window.loto.stopSong();
   }
 });
@@ -98,11 +106,17 @@ $('btn-guest-on').onclick = async () => {
 $('btn-guest-off').onclick = () => window.loto.guestHide();
 
 /* --- предпросмотр: масштаб iframe 1280x720 под блок --- */
-const previewBox = $('preview-box'), preview = $('preview');
+const previewBox = $('preview-box'), preview = $('preview'), previewPanel = $('preview-panel');
 function fitPreview() {
   const s = previewBox.clientWidth / 1280;
   preview.style.transform = `scale(${s})`;
 }
+function setPreviewFull(on) {
+  previewPanel.classList.toggle('full', on);
+  $('btn-preview-full').textContent = on ? 'Свернуть (Esc)' : 'На весь экран';
+  requestAnimationFrame(fitPreview);
+}
+$('btn-preview-full').onclick = () => setPreviewFull(!previewPanel.classList.contains('full'));
 if (window.ResizeObserver) new ResizeObserver(fitPreview).observe(previewBox);
 addEventListener('resize', fitPreview);
 fitPreview();

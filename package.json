@@ -1,7 +1,7 @@
 {
   "name": "muzykalnoe-loto",
   "productName": "Музыкальное лото",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "Музыкальное лото — игровое шоу в стиле русского лото",
   "main": "main.js",
   "author": "ML AI Code",
@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@fontsource/inter": "^6.0.1",
-    "@fontsource/oswald": "^6.0.1"
+    "@fontsource/oswald": "^6.0.1",
+    "@fontsource/russo-one": "^6.0.0"
   }
 }
