@@ -104,6 +104,10 @@ $('btn-guest-on').onclick = async () => {
   await window.loto.guestShow();
 };
 $('btn-guest-off').onclick = () => window.loto.guestHide();
+$('btn-guest-restart').onclick = async () => {
+  await window.loto.guestRestart();
+  try { $('preview').contentWindow.location.reload(); } catch (e) { $('preview').src = $('preview').src; }
+};
 
 /* --- предпросмотр: масштаб iframe 1280x720 под блок --- */
 const previewBox = $('preview-box'), preview = $('preview'), previewPanel = $('preview-panel');

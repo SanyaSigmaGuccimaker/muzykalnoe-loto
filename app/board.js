@@ -37,11 +37,10 @@ function playSong(n) {
   document.getElementById('badge-n').textContent = n;
   document.getElementById('badge-song').textContent = song.title;
   document.getElementById('badge-artist').textContent = song.artist;
-  const hasVid = n < 40;
   document.getElementById('stage').classList.add('on');
   video.muted = isPreview;
-  video.src = hasVid ? '../songs/song' + n + '.mp4' : '';
-  if (hasVid) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+  video.src = '../songs/song' + n + '.mp4';
+  const p = video.play(); if (p && p.catch) p.catch(() => {});
 }
 function stopStage() {
   try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}

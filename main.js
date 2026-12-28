@@ -154,6 +154,13 @@ ipcMain.handle('guest-hide', () => {
   return true;
 });
 
+ipcMain.handle('guest-restart', () => {
+  if (guestWin && !guestWin.isDestroyed()) {
+    guestWin.webContents.reloadIgnoringCache();
+  }
+  return true;
+});
+
 ipcMain.handle('set-guest-display', (e, id) => {
   const displays = screen.getAllDisplays();
   const d = displays[Number(id)] || screen.getPrimaryDisplay();

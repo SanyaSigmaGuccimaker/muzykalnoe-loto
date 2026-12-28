@@ -23,6 +23,7 @@ if (!window.loto) {
     stopSong: async () => { setState({ mode: 'board', current: null }); return true; },
     guestShow: async () => { setState({ guestVisible: true }); return true; },
     guestHide: async () => { setState({ guestVisible: false }); return true; },
+    guestRestart: async () => true,
     setGuestDisplay: async () => [],
     hostKey: () => {},
     onState: (cb) => subs.push(cb),

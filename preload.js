@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('loto', {
   stopSong: () => ipcRenderer.invoke('stop-song'),
   guestShow: () => ipcRenderer.invoke('guest-show'),
   guestHide: () => ipcRenderer.invoke('guest-hide'),
+  guestRestart: () => ipcRenderer.invoke('guest-restart'),
   setGuestDisplay: (id) => ipcRenderer.invoke('set-guest-display', id),
   hostKey: (k) => ipcRenderer.send('host-key', k),
   onState: (cb) => ipcRenderer.on('state', (e, s) => cb(s)),
